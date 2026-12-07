@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mi plan Bitcoin</title>
+<meta name="theme-color" content="#0b7a75">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f5f6;--card:#fff;--ink:#10222f;--mute:#5b6b76;--line:#d9e2e6;--acc:#0b7a75;--accbg:#dff1ef;--warn:#b4561b;--warnbg:#fbe9dc;--bad:#b3261e;--badbg:#fbe3e1;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1a22;--card:#14262f;--ink:#e8f0f3;--mute:#98aab4;--line:#244150;--acc:#4fd1c5;--accbg:#12373a;--warn:#f0a36a;--warnbg:#3a2616;--bad:#ff8a80;--badbg:#3d1a18}}
+:root[data-theme="dark"]{--bg:#0d1a22;--card:#14262f;--ink:#e8f0f3;--mute:#98aab4;--line:#244150;--acc:#4fd1c5;--accbg:#12373a;--warn:#f0a36a;--warnbg:#3a2616;--bad:#ff8a80;--badbg:#3d1a18}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
+main{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:26px;font-weight:800;margin:6px 0 2px}
+h2{font-size:17px;font-weight:600;margin:0 0 10px}
+.sub{color:var(--mute);margin:0 0 16px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.big{font-size:34px;font-weight:800;line-height:1.1}
+.bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin:10px 0 6px}
+.bar>i{display:block;height:100%;background:var(--acc);width:0}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row b{font-weight:600}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+input[type=number],input[type=date]{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:12px 16px;background:var(--acc);color:#fff;cursor:pointer;width:100%;margin-top:14px}
+@media (prefers-color-scheme:dark){button{color:#062b29}}
+button.x{background:transparent;color:var(--bad);width:auto;margin:0;padding:4px 8px;font-size:13px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--ink);margin:8px 0}
+.chk input{width:20px;height:20px;margin-top:2px;accent-color:var(--acc)}
+.verdict{border-radius:12px;padding:14px;margin-top:12px;font-weight:600}
+.v-ok{background:var(--accbg);color:var(--acc)}
+.v-half{background:var(--warnbg);color:var(--warn)}
+.v-no{background:var(--badbg);color:var(--bad)}
+.verdict small{display:block;font-weight:400;color:var(--ink);margin-top:4px}
+.buy{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.buy:last-child{border-bottom:0}
+.empty{color:var(--mute);font-size:14px}
+.note{font-size:12px;color:var(--mute);margin-top:8px}
+.pos{color:var(--acc)}.neg{color:var(--bad)}
+</style>
+</head>
+<body>
+<main>
+<h1>Mi plan Bitcoin</h1>
+<p class="sub">Registra tus compras, mira tu promedio y decide cada quincena.</p>
+
+<section class="card" aria-live="polite">
+  <h2>Mi meta</h2>
+  <div class="big" id="valor">RD$0</div>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="row"><span id="pct">0% de la meta</span><span id="metaTxt">Meta: RD$2,000,000</span></div>
+</section>
+
+<section class="card">
+  <h2>Resumen</h2>
+  <div class="row"><span>Total invertido</span><b id="inv">RD$0</b></div>
+  <div class="row"><span>Bitcoin acumulado</span><b id="btc">0 BTC</b></div>
+  <div class="row"><span>Mi precio promedio (1 BTC)</span><b id="avg">—</b></div>
+  <div class="row"><span>Ganancia o pérdida</span><b id="gain">—</b></div>
+  <label for="precio">Precio actual de 1 BTC en RD$ (el que ves en Binance)</label>
+  <input id="precio" type="number" inputmode="decimal" min="0" placeholder="Ej: 3000000">
+  <p class="note"><a href="https://www.binance.com/es-LA/price/bitcoin" target="_blank" rel="noopener" style="color:var(--acc);font-weight:600">Ver el precio de Bitcoin en Binance</a>. Cópialo aquí en RD$.</p>
+  <p class="note" id="live">Buscando el precio en vivo…</p>
+</section>
+
+<section class="card">
+  <h2>¿Toca invertir?</h2>
+  <label class="chk"><input type="checkbox" id="c1"> Ya cubrí mis gastos pendientes de esta quincena</label>
+  <label class="chk"><input type="checkbox" id="c2"> Tengo algo guardado para emergencias, aparte de este dinero</label>
+  <div class="verdict v-no" id="verdict">Escribe el precio actual arriba.</div>
+  <p class="note">Es una guía según tus reglas, no una predicción. La decisión es tuya.</p>
+</section>
+
+<section class="card">
+  <h2>Anotar una compra</h2>
+  <label for="fecha">Fecha</label>
+  <input id="fecha" type="date">
+  <div class="two">
+    <div><label for="pesos">Pesos invertidos (RD$)</label><input id="pesos" type="number" inputmode="decimal" min="0" placeholder="2000"></div>
+    <div><label for="cant">BTC recibido</label><input id="cant" type="number" inputmode="decimal" min="0" step="any" placeholder="0.0006"></div>
+  </div>
+  <button id="add" type="button">Guardar compra</button>
+  <p class="note" id="msg"></p>
+</section>
+
+<section class="card">
+  <h2>Mis compras</h2>
+  <div id="lista"><p class="empty">Todavía no hay compras. Anota la primera arriba.</p></div>
+</section>
+</main>
+
+<script>
+(function(){
+  var KEY="plan-bitcoin-v1";
+  var S={compras:[],meta:2000000,precio:""};
+  function load(){try{var r=localStorage.getItem(KEY);if(r){var d=JSON.parse(r);if(d&&d.compras){S=d}}}catch(e){}}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+  var $=function(i){return document.getElementById(i)};
+  function rd(n){return "RD$"+Math.round(n).toLocaleString("es-DO")}
+  function pad(n){return n<10?"0"+n:""+n}
+  function hoy(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+  function render(){
+    var inv=0,btc=0;
+    S.compras.forEach(function(c){inv+=c.pesos;btc+=c.btc});
+    var avg=btc>0?inv/btc:0;
+    var precio=parseFloat(S.precio)||0;
+    var valor=btc*precio;
+    var meta=2000000;
+    $("inv").textContent=rd(inv);
+    $("btc").textContent=btc.toLocaleString("es-DO",{maximumFractionDigits:8})+" BTC";
+    $("avg").textContent=avg?rd(avg):"—";
+    if(precio&&btc){
+      var g=valor-inv,p=inv?g/inv*100:0;
+      $("gain").innerHTML='<span class="'+(g>=0?"pos":"neg")+'">'+(g>=0?"+":"-")+rd(Math.abs(g))+" ("+(g>=0?"+":"-")+Math.abs(p).toFixed(1)+"%)</span>";
+    }else{$("gain").textContent="—"}
+    $("valor").textContent=precio&&btc?rd(valor):rd(inv);
+    var pc=meta>0?Math.min(100,(precio&&btc?valor:inv)/meta*100):0;
+    $("prog").style.width=pc+"%";
+    $("pct").textContent=pc.toFixed(2)+"% de la meta";
+    $("metaTxt").textContent="Meta: "+rd(meta);
+    verdict(avg,precio);
+    var l=$("lista");
+    if(!S.compras.length){l.innerHTML='<p class="empty">Todavía no hay compras. Anota la primera arriba.</p>';return}
+    l.innerHTML=S.compras.slice().reverse().map(function(c){
+      return '<div class="buy"><span>'+esc(c.fecha)+'<br><b>'+rd(c.pesos)+'</b> → '+c.btc.toLocaleString("es-DO",{maximumFractionDigits:8})+' BTC</span><button class="x" type="button" data-id="'+c.id+'">Borrar</button></div>';
+    }).join("");
+  }
+
+  function verdict(avg,precio){
+    var v=$("verdict"),a=$("c1").checked,b=$("c2").checked;
+    function set(cls,t,s){v.className="verdict "+cls;v.innerHTML=t+"<small>"+s+"</small>"}
+    if(!precio){set("v-no","Escribe el precio actual arriba.","");return}
+    if(!a||!b){set("v-no","Esperar esta quincena","Primero cubre tus gastos y tu fondo de emergencia. Ese dinero no se invierte.");return}
+    if(!avg){set("v-ok","Invertir","Aún no tienes promedio. Anota tu primera compra para empezar a medirlo.");return}
+    var d=(precio-avg)/avg*100,t=Math.abs(d).toFixed(1);
+    if(d>10){set("v-half","Comprar la mitad (RD$1,000)","El precio está "+t+"% por encima de tu promedio. No persigas el precio.")}
+    else if(d<-20){set("v-no","Revisar antes de comprar","El precio está "+t+"% por debajo de tu promedio. Piensa si vas a necesitar ese dinero pronto.")}
+    else if(d<0){set("v-ok","Invertir","El precio está "+t+"% por debajo de tu promedio. Comprar ahora lo baja.")}
+    else{set("v-ok","Invertir","El precio está "+t+"% por encima de tu promedio, dentro de tu rango.")}
+  }
+
+  $("add").addEventListener("click",function(){
+    var pesos=parseFloat($("pesos").value),btc=parseFloat($("cant").value),f=$("fecha").value||hoy();
+    if(!(pesos>0)||!(btc>0)){$("msg").textContent="Escribe los pesos invertidos y el BTC recibido.";return}
+    S.compras.push({id:Date.now(),fecha:f,pesos:pesos,btc:btc});
+    $("pesos").value="";$("cant").value="";$("msg").textContent="Compra guardada.";
+    save();render();
+  });
+  $("lista").addEventListener("click",function(e){
+    var id=e.target.getAttribute&&e.target.getAttribute("data-id");
+    if(!id)return;
+    if(!window.__sure||window.__sure!==id){window.__sure=id;e.target.textContent="¿Seguro? Toca otra vez";return}
+    S.compras=S.compras.filter(function(c){return String(c.id)!==id});window.__sure=null;save();render();
+  });
+  $("precio").addEventListener("input",function(){S.precio=this.value;save();render()});
+  $("c1").addEventListener("change",render);$("c2").addEventListener("change",render);
+
+  load();
+  $("fecha").value=hoy();$("precio").value=S.precio;
+  render();
+  function live(){
+    fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=dop,usd")
+      .then(function(r){if(!r.ok)throw 0;return r.json()})
+      .then(function(d){
+        var p=d&&d.bitcoin&&d.bitcoin.dop;if(!(p>0))throw 0;
+        S.precio=String(Math.round(p));$("precio").value=S.precio;save();render();
+        var t=new Date();
+        $("live").textContent="Precio en vivo: "+rd(p)+" (aprox. US$"+Math.round(d.bitcoin.usd).toLocaleString("es-DO")+"). Actualizado "+pad(t.getHours())+":"+pad(t.getMinutes())+". Se refresca solo cada minuto.";
+      })
+      .catch(function(){$("live").textContent="No pude traer el precio en vivo. Escríbelo a mano arriba."});
+  }
+  live();setInterval(live,60000);
+  if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}
+})();
+</script>
+</body>
+</html>
